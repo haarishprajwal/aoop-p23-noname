@@ -40,7 +40,7 @@ It allows tournament organizers to:
 - Record match results and automatically calculate points.
 - Generate a dynamically sorted points table.
 - Track player performance and identify top scorers.
-- Select the top four teams for the knockout stage.
+- Select the top four teams for the knockout stage
 - Generate semi-final fixtures and the final.
 - Declare the tournament champion.
 - Save tournament information to files and reload it when the application restarts.
@@ -131,7 +131,7 @@ We do not use a database. Data is kept in memory in Collections and saved to pla
 
 ## 8. Architecture of the project
 
-![Design patterns architecture](docs/tournament_23_patterns_architecture.png)
+![Design patterns architecture](project_architecture/tournament_23_patterns_architecture.png)
 
 We split the system into layers, with dependencies pointing downward only:
 
