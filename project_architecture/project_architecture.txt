@@ -1,54 +1,74 @@
-Why each pattern is in each component
+# Why each pattern is in each component
 
-The logic behind the grouping: each component has one job, and its patterns solve the problems that job creates.
+We use nine design patterns, each chosen because it solves a real problem in the tournament system. The system is split into five layers, and every component has one job. Its patterns solve the problems that job creates.
 
-1. Application shell and storage
+The layers, top to bottom: **Console UI → Facade → Services → Match model → File storage**. Dependencies only point downward, so the UI never touches files and the model never prints.
 
-Job: connect the console to the rest of the system without tangling them.
+---
 
-Facade: the menu would otherwise call teams, fixtures, standings and storage directly. TournamentFacade gives it one simple entry point, so the UI never knows how the internals work.
-Command: each menu option (register team, record result) becomes its own object. This replaces a huge switch and lets each member own separate menu actions.
-Singleton: the whole app shares one tournament's data. The risk is global state, so only keep it if you can justify it.
-Proxy: sits in front of file storage and caches data, so you don't re-read files on every call.
-Adapter: exports the table in different formats (CSV, TXT) behind one interface, so new formats don't touch the table code.
-2. Setup and registration
+## 1. Console UI (menu actions and input validation)
 
-Job: create valid teams and players cheaply and safely.
+**Job:** take what the user types and turn it into safe, valid requests.
 
-Builder: a Team or Player has many optional details (jersey number, position, captain). Building step by step avoids a constructor with ten parameters.
-Prototype: clone an existing team or squad as a template, instead of re-entering everything.
-Flyweight: many fixtures share the same venue or sport type. Reusing one shared object saves memory and avoids duplicates.
-Chain of Responsibility: input passes through validators in order (not empty, not duplicate, valid range). Each checks one rule, and a failure throws your custom exception. This is how "invalid input never crashes the program" is enforced.
-3. Tournament lifecycle
+- **Command:** each menu option (register team, record result, show table) is its own object. This replaces one huge `switch` statement, makes adding an option easy, and lets each team member own separate menu actions.
+- **Chain of Responsibility:** user input passes through validators in order (not empty, not a duplicate, within a valid range). Each validator checks one rule, and a failure throws our custom exception. This is how we enforce the requirement that invalid input never crashes the program.
 
-Job: control what's allowed and when, and react to changes.
+## 2. Application entry point (TournamentFacade)
 
-State: the tournament moves through registration, league, knockout and completed. Each state decides which actions are legal, for example no new teams after fixtures exist. This replaces scattered if checks.
-Observer: when a result is recorded, listeners react by themselves (auto-save, console message). The result code doesn't need to know who is listening.
-Memento: saves a snapshot before each result so you can undo a mistaken entry.
-Mediator: one result affects the match, standings and stats. A mediator coordinates those updates so the classes don't depend on each other directly.
-4. Match model and sports
+**Job:** give the UI one simple way into the system.
 
-Job: represent matches, with room for more than one sport.
+- **Facade:** without it, the menu would call teams, fixtures, standings and storage directly. `TournamentFacade` is the only class the UI talks to, so the UI never needs to know how the internals work, and the logic stays testable without a menu.
 
-Template Method: the abstract Match fixes the steps (validate, apply score, award points) and subclasses fill in sport-specific details. This also covers the rubric's abstract class and inheritance requirement.
-Factory Method: creates FootballMatch or BasketballMatch from a sport choice, so the rest of the code never names concrete classes.
-Abstract Factory: if you support several sports, each one needs a matching family: match, rules, stats. This factory creates the whole family consistently. Only worth it if you really build the multi-sport bonus.
-Bridge: separates what a match is from how it's scored, so each can vary independently. Strictly this overlaps with Strategy, so it's the hardest of the group to defend.
-5. Fixtures and knockout
+## 3. Services (lifecycle, fixtures and standings, listeners)
 
-Job: decide who plays whom, and in what order.
+**Job:** control what is allowed, decide who plays whom, rank the teams, and react to changes.
 
-Strategy: round-robin is one fixture algorithm and knockout is another. Each is interchangeable behind one interface, which is the natural way to show you "designed the algorithm".
-Iterator: steps through rounds and fixtures in order without exposing the internal list.
-Composite: the tournament is a tree: league rounds, then semi-finals, then the final. Composite lets you treat a single match and a whole round the same way.
-6. Standings and statistics
+- **State:** the tournament moves through registration, league, knockout and completed. Each state decides which actions are legal, for example no new teams once fixtures exist. This replaces scattered `if` checks, and an illegal action throws our custom exception.
+- **Strategy:** we use it in two places. The tiebreakers (points, then goal difference, then head-to-head) are interchangeable comparison rules, and the round-robin and knockout generators are interchangeable fixture algorithms. Each sits behind one interface and can be swapped without changing the code that uses it.
+- **Observer:** when a result is recorded, listeners react by themselves, for example auto-saving to file and printing a confirmation. The code that records the result does not need to know who is listening.
 
-Job: turn match results into tables and numbers.
+## 4. Match model (matches, teams and players)
 
-Decorator: stack extras onto a standings view (tiebreaker layers, formatting) without changing the core class.
-Visitor: run different calculations (top scorers, team totals) over the same match data without adding methods to every match class.
-Interpreter: a tiny query language like top 5 scorers. This is the most optional pattern here.
-How the flow works
+**Job:** represent matches, teams and players, with room for more than one sport.
 
-The shell receives a menu action → the lifecycle checks it is allowed → the match model records it → fixtures and standings update → statistics are derived. The arrows in the image follow that order.
+- **Template Method:** the abstract `Match` fixes the steps of recording a result (validate, apply the score, award points), and subclasses such as `FootballMatch` fill in the sport-specific details. This also gives us the required abstract class and inheritance hierarchy.
+- **Factory Method:** `MatchFactory` creates the right kind of match from a sport choice, so the rest of the code never names a concrete match class.
+- **Builder:** a `Team` or `Player` can have many optional details (jersey number, position, captain). Building one step by step avoids a constructor with ten parameters.
+
+## 5. File storage
+
+**Job:** save data to files and load it back, so it survives a restart.
+
+- **Repository (not a GoF pattern):** a `Repository` interface with a file-based implementation keeps all file handling in one place, so no other layer touches files.
+- **Adapter (optional):** only if we build the "export the table to a file" bonus. It lets us export in different formats (CSV, TXT) behind one interface, so adding a format does not touch the table code.
+
+---
+
+## How the flow works
+
+1. The user picks a menu option, and its **Command** runs.
+2. The input goes through the **Chain of Responsibility** validators.
+3. The request reaches the **Facade**.
+4. The current **State** checks that the action is allowed.
+5. The **Template Method** in `Match` records the result and awards points.
+6. **Observer** listeners fire and the data is saved through the repository.
+7. When the table is requested, the standings are rebuilt from the matches using the **Strategy** comparators, and statistics such as top scorers are derived from the recorded goals.
+
+---
+
+## Patterns we considered but did not use
+
+Using a pattern we cannot justify would weaken the design, so we left these out on purpose.
+
+| Pattern | Why we left it out |
+| :------ | :----------------- |
+| Singleton | We pass objects through constructors instead, which avoids global state. |
+| Iterator | Java collections already provide iteration, so adding our own would be redundant. |
+| Memento | Needs an undo feature, which the brief does not ask for. |
+| Mediator | Our Facade and Observer already coordinate updates. |
+| Interpreter | Needs a query language, which we are not building. |
+| Visitor | Streams and lambdas already cover our statistics. |
+| Decorator, Composite | Comparators already chain tiebreakers, and our knockout stage is too small to need a tree. |
+| Prototype, Flyweight | We have no cloning or memory-sharing problem to solve. |
+| Proxy | We load data once at startup, so caching adds nothing. |
+| Bridge, Abstract Factory | Strategy and Factory Method already cover these needs. Abstract Factory would only matter if we built several full sport families. |

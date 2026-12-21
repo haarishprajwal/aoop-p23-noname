@@ -63,6 +63,7 @@ _We tick each box once the feature is merged into `main`._
         ├── state/        # Tournament lifecycle states
         ├── fixture/      # Round-robin and knockout generators
         ├── comparator/   # Points, goal difference, head-to-head
+        ├── validation/   # Chain of input validators
         ├── service/      # Facade, standings and statistics services
         ├── factory/      # Match creation
         ├── observer/     # Auto-save and console notifications
@@ -75,16 +76,6 @@ _We tick each box once the feature is merged into `main`._
 
 ## How to compile and run
 
-### Linux / macOS
-
-```bash
-git clone https://github.com/haarishprajwal/aoop-p23-noname
-cd aoop-p23-noname
-
-mkdir -p out
-javac -d out $(find src -name "*.java")
-java -cp out tournament.Main
-```
 
 ### Windows (PowerShell)
 
@@ -174,16 +165,25 @@ Key decisions:
 
 ### Design patterns
 
-| Component | Patterns | Status |
-| :-------- | :------- | :----- |
-| Application shell | Facade, Command, Singleton, Proxy, Adapter | _Planned_ |
-| Setup and registration | Builder, Prototype, Flyweight, Chain of Responsibility | _Planned_ |
-| Tournament lifecycle | State, Observer, Memento, Mediator | _Planned_ |
-| Match model and sports | Template Method, Factory Method, Abstract Factory, Bridge | _Planned_ |
-| Fixtures and knockout | Strategy, Iterator, Composite | _Planned_ |
-| Standings and statistics | Decorator, Visitor, Interpreter | _Planned_ |
+![Design patterns architecture](docs/tournament_23_patterns_architecture.png)
 
-_We will change a status to Implemented or Discussed only as the work lands. `docs/report.pdf` explains the reasoning behind each choice._
+We use nine patterns, each chosen because it solves a real problem in the system. We left out the others on purpose rather than force them in.
+
+| Component | Pattern | What it does for us | Status |
+| :-------- | :------ | :------------------ | :----- |
+| Console UI | Command | One class per menu option, no giant `switch` | _Planned_ |
+| Console UI | Chain of Responsibility | Input passes through validators, failures throw our custom exception | _Planned_ |
+| Entry point | Facade | `TournamentFacade` is the only class the UI talks to | _Planned_ |
+| Services | State | Registration, league, knockout and completed stages control which actions are allowed | _Planned_ |
+| Services | Strategy | Interchangeable tiebreakers and fixture generators | _Planned_ |
+| Services | Observer | Recording a result triggers auto-save and console messages | _Planned_ |
+| Match model | Template Method | Abstract `Match` fixes the steps, subclasses add sport details | _Planned_ |
+| Match model | Factory Method | `MatchFactory` creates the right match type | _Planned_ |
+| Match model | Builder | Builds `Team` and `Player` with optional details | _Planned_ |
+
+Adapter is optional and will be used only if we build the export-to-file bonus. File storage also uses a `Repository` interface, which is a common design practice rather than one of the 23 GoF patterns.
+
+_We will change a status to Implemented only for patterns that are actually in the code. `docs/report.pdf` explains the reasoning behind each choice._
 
 The full class diagram is in [`docs/uml.png`](docs/uml.png).
 
