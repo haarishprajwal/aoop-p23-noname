@@ -1,201 +1,170 @@
 # Sports Tournament Management System
 
-**Project P23** · Java 17+
+---
 
-A menu-driven console application that runs a college sports league from start to finish: register teams and players, generate round-robin fixtures, record results, show a sorted points table, track top scorers, and create the knockout stage from the top four teams.
+## 1. Project details
+ 
+| | |
+| :-- | :-- |
+| **Project title** | Sports Tournament Management System |
+| **Project number** | P23 |
+| **Course** | Advanced Object-Oriented Programming (AOOP) |
+| **Language** | Java 17 or later, standard Java only |
+| **Type** | Menu-driven console application |
 
 ---
 
-## Our team
+## 2. Pain point the project solves
 
-| Name | Roll No. | GitHub | Main responsibility |
-| :--- | :------- | :----- | :------------------ |
-| I. Siva Haarish Prajwal (Team Lead) | 2500030610 | @haarishprajwal | -- |
-| Rushil Reddy | 2500032401 | @username | -- |
-| N. Sujith | 2500031904 | @username | -- |
+A college sports committee that runs a league by hand, on paper or in spreadsheets, runs into the same problems again and again:
 
----
+- Fixtures are built manually, so a pair of teams can be missed or scheduled twice.
+- Points are added up by hand after every match, so one slip changes the whole table.
+- Ties are settled inconsistently, because rules like goal difference and head-to-head are easy to apply wrongly.
+- Player records such as top scorers are scattered or never kept.
+- Choosing the top four for the knockout rounds depends on a table nobody can fully trust.
+- Everything is lost or has to be re-typed if a file is damaged or a person is unavailable.
 
-## Features
-
-### Mandatory
-- [ ] Register teams and players
-- [ ] Generate round-robin fixtures (every pair meets once)
-- [ ] Record match results and award points (win 3, draw 1, loss 0)
-- [ ] Points table sorted by points, then goal difference, then head-to-head
-- [ ] Player statistics, including top scorers
-- [ ] Semi-finals and a final created from the top four teams
-- [ ] Data saved to and loaded from files
-- [ ] Invalid input handled with a custom exception, never a crash
-
-### Bonus
-- [ ] Multiple sports through an abstract match type
-- [ ] Fixtures with dates and venues
-- [ ] Export the points table to a file
-- [ ] GUI
-
-_We tick each box once the feature is merged into `main`._
+Our system replaces this with one program that generates fixtures correctly, calculates the table the same way every time, keeps the data saved, and creates the knockout stage automatically.
 
 ---
 
-## Requirements
+## 3. Project Description
 
-- **JDK 17 or later** (check with `java -version`)
-- No external libraries. We use standard Java only.
+The Sports Tournament Management System is a console-based application developed using Java 17 and Object-Oriented Programming principles.
+
+It allows tournament organizers to:
+
+- Register teams and their players.
+- Automatically generate round-robin fixtures where every team plays against every other team once.
+- Record match results and automatically calculate points.
+- Generate a dynamically sorted points table.
+- Track player performance and identify top scorers.
+- Select the top four teams for the knockout stage.
+- Generate semi-final fixtures and the final.
+- Declare the tournament champion.
+- Save tournament information to files and reload it when the application restarts.
+
+The system follows a structured tournament lifecycle, preventing invalid operations at different stages of the competition.
 
 ---
 
-## Project structure (expected, might change once the project starts)
+## 4. Members and their details
+
+| Name | Roll No. | GitHub | Role |
+| :--- | :------- | :----- | :--- |
+| I. Siva Haarish Prajwal | 2500030610 | @haarishprajwal | Team Lead, Core Logic |
+| Rushil Reddy | 2500032401 | @rushilreddy1805-prog | Data & Lifecycle |
+| N. Sujith | 2500031904 | @sujithnemala24-tech | UI & Stats |
+
+---
+
+## 5. Responsibilities of each member
+
+### I. Siva Haarish Prajwal (Team Lead): Core Logic
+
+- **Code:** `Match`, `FootballMatch` and other match types, `Fixture`, `Standing`, `MatchFactory`, sport rules, round-robin and knockout generators, comparators (points, goal difference, head-to-head), `StandingsService`.
+- **Patterns:** Template Method, Factory Method, Strategy.
+- **Lead duties:** manage the repository, issues and branches; review and merge pull requests; draw the UML diagram and keep it matching the code; compile the report and slides; push the `v1.0` tag.
+
+### Rushil Reddy: Data & Lifecycle
+
+- **Code:** `Team` and `Player`, the tournament state classes, observers (auto-save and console messages), file persistence, custom exceptions.
+- **Patterns:** Builder, State, Observer.
+
+### N. Sujith: UI & Stats
+
+- **Code:** console menu and menu commands, input reader, input validators, `TournamentFacade`, `Main`, `StatsService` (top scorers), and the export bonus.
+- **Patterns:** Command, Chain of Responsibility, Facade.
+
+---
+
+## 6. Deliverables
+
+| Item | Location |
+| :--- | :------- |
+| Source code | `src/`, merged into `main` and tagged `v1.0` |
+| README | `README.md` (this file) |
+| UML class diagram | `docs/uml.png` |
+| Project report (10–20 pages) | `docs/report.pdf` |
+| Presentation slides (8–12 slides) | `docs/slides.pdf` |
+
+---
+
+## 7. Technology used
+
+### Frontend
+
+There is no web or desktop frontend. The user interface is a menu-driven console (CLI) written in plain Java, with a numbered menu and typed input. A GUI is listed as a bonus and is not part of the main plan.
+
+### Design patterns
+
+We use nine patterns, each chosen because it solves a real problem. We left the others out on purpose rather than force them in.
+
+| Component | Pattern | What it does for us | Status |
+| :-------- | :------ | :------------------ | :----- |
+| Console UI | Command | One class per menu option, no giant `switch` | Planned |
+| Console UI | Chain of Responsibility | Input passes through validators, failures throw our custom exception | Planned |
+| Entry point | Facade | `TournamentFacade` is the only class the UI talks to | Planned |
+| Services | State | Registration, league, knockout and completed stages control which actions are allowed | Planned |
+| Services | Strategy | Interchangeable tiebreakers and fixture generators | Planned |
+| Services | Observer | Recording a result triggers auto-save and console messages | Planned |
+| Match model | Template Method | Abstract `Match` fixes the steps, subclasses add sport details | Planned |
+| Match model | Factory Method | `MatchFactory` creates the right match type | Planned |
+| Match model | Builder | Builds `Team` and `Player` with optional details | Planned |
+
+### SOLID principles
+
+| Principle | How we apply it |
+| :-------- | :-------------- |
+| **Single Responsibility** | Each class does one job. The UI only handles input and output, services calculate, and the repository only reads and writes files. |
+| **Open/Closed** | New sports, tiebreakers or fixture algorithms are added by writing a new class (through Strategy and Factory Method), not by editing existing code. |
+| **Liskov Substitution** | Any `Match` subclass can be used wherever `Match` is expected, without breaking the program. |
+| **Interface Segregation** | We use small, focused interfaces, such as one for result listeners and one for the repository, rather than one large interface. |
+| **Dependency Inversion** | Services depend on interfaces such as `Repository`, not on concrete file classes, so storage can change without touching the logic. |
+
+### Database
+
+We do not use a database. Data is kept in memory in Collections and saved to plain text files in the `data/` folder, then loaded again on the next start.
+
+---
+
+## 8. Architecture of the project
+
+![Design patterns architecture](docs/tournament_23_patterns_architecture.png)
+
+We split the system into layers, with dependencies pointing downward only:
+
+**Console UI → Facade → Services → Match model → File storage**
+
+The UI never touches files, and the model never prints.
+
+### Project structure
 
 ```
 .
 ├── README.md
 ├── docs/
-│   ├── uml.png          # UML class diagram
-│   ├── report.pdf       # Project report
-│   └── slides.pdf       # Presentation slides
-├── data/                # Saved teams, players and matches (created on first run)
+│   ├── uml.png
+│   ├── report.pdf
+│   └── slides.pdf
+├── data/                # saved teams, players and matches (created on first run)
 └── src/
     └── tournament/
         ├── Main.java
-        ├── model/        # Team, Player, Match (abstract), Fixture, Standing, ...
-        ├── rules/        # Sport rules and points awarding
-        ├── state/        # Tournament lifecycle states
-        ├── fixture/      # Round-robin and knockout generators
-        ├── comparator/   # Points, goal difference, head-to-head
-        ├── validation/   # Chain of input validators
-        ├── service/      # Facade, standings and statistics services
-        ├── factory/      # Match creation
-        ├── observer/     # Auto-save and console notifications
-        ├── persistence/  # File-based repository
-        ├── exception/    # Custom exceptions
-        └── ui/           # Console menu and commands
+        ├── model/        # Team, Player, Match (abstract), Fixture, Standing
+        ├── rules/        # sport rules and points awarding
+        ├── state/        # tournament lifecycle states
+        ├── fixture/      # round-robin and knockout generators
+        ├── comparator/   # points, goal difference, head-to-head
+        ├── validation/   # chain of input validators
+        ├── service/      # facade, standings and statistics
+        ├── factory/      # match creation
+        ├── observer/     # auto-save and console notifications
+        ├── persistence/  # file-based repository
+        ├── exception/    # custom exceptions
+        └── ui/           # console menu and commands
 ```
-
----
-
-## How to compile and run
-
-
-### Windows (PowerShell)
-
-```powershell
-git clone https://github.com/haarishprajwal/aoop-p23-noname
-cd aoop-p23-noname
-
-mkdir out
-javac -d out (Get-ChildItem -Recurse -Filter *.java src | ForEach-Object FullName)
-java -cp out tournament.Main
-```
-
-Saved data is written to the `data/` folder and reloaded the next time you start the program.
-
----
-
-## Using the program
-
-The application opens a numbered console menu. A typical session follows the lifecycle of a tournament:
-
-1. **Registration:** add teams and players.
-2. **League:** generate fixtures, then record results match by match.
-3. **Standings:** view the points table and player statistics at any time.
-4. **Knockout:** once the league is complete, generate the semi-finals and final from the top four.
-
-If you try something that doesn't fit the current stage (for example registering a team after the fixtures are generated), the program rejects it with a clear message instead of crashing.
-
-> The menu numbers are illustrative. We will update them to match the final menu.
-
----
-
-## Sample input
-
-This is the scenario we use for our demo: four teams and six matches.
-
-### Teams
-
-```
-Falcons
-Titans
-Panthers
-Wolves
-```
-
-### Results (home – away)
-
-| # | Match | Score |
-| -: | :---- | :---: |
-| 1 | Falcons – Titans | 2 – 1 |
-| 2 | Panthers – Wolves | 0 – 0 |
-| 3 | Falcons – Panthers | 1 – 1 |
-| 4 | Titans – Wolves | 3 – 0 |
-| 5 | Wolves – Falcons | 3 – 0 |
-| 6 | Titans – Panthers | 2 – 1 |
-
-### Expected points table
-
-| Pos | Team | P | W | D | L | GF | GA | GD | Pts |
-| --: | :--- | -: | -: | -: | -: | -: | -: | --: | --: |
-| 1 | Titans | 3 | 2 | 0 | 1 | 6 | 3 | +3 | 6 |
-| 2 | Wolves | 3 | 1 | 1 | 1 | 3 | 3 | 0 | 4 |
-| 3 | Falcons | 3 | 1 | 1 | 1 | 3 | 5 | −2 | 4 |
-| 4 | Panthers | 3 | 0 | 2 | 1 | 2 | 3 | −1 | 2 |
-
-Wolves and Falcons are level on 4 points. Wolves rank higher on goal difference (0 vs −2), which demonstrates the tiebreaker.
-
-### Knockout stage
-
-Seeding is 1st v 4th and 2nd v 3rd:
-
-- Semi-final 1: Titans v Panthers
-- Semi-final 2: Wolves v Falcons
-- Final: winners of the semi-finals
-
----
-
-## Our design
-
-We split the system into layers, with dependencies pointing downward only: **UI → Facade → Services → Domain model → Persistence**. The UI never touches files, and the model never prints.
-
-Key decisions:
-
-- **Standings are derived from the list of matches** rather than stored as counters, so there is a single source of truth and nothing can go stale.
-- **Head-to-head** is computed from a mini-table of only the matches among the tied teams. A pairwise comparison can produce cycles when three or more teams are tied.
-- **Collections** (`List`, `Map`, `Set`, `Queue`) hold all main data. We do not use fixed-size arrays.
-- **Round-robin** uses the circle method, with a bye when the number of teams is odd.
-
-### Design patterns
-
-![Design patterns architecture](docs/tournament_23_patterns_architecture.png)
-
-We use nine patterns, each chosen because it solves a real problem in the system. We left out the others on purpose rather than force them in.
-
-| Component | Pattern | What it does for us | Status |
-| :-------- | :------ | :------------------ | :----- |
-| Console UI | Command | One class per menu option, no giant `switch` | _Planned_ |
-| Console UI | Chain of Responsibility | Input passes through validators, failures throw our custom exception | _Planned_ |
-| Entry point | Facade | `TournamentFacade` is the only class the UI talks to | _Planned_ |
-| Services | State | Registration, league, knockout and completed stages control which actions are allowed | _Planned_ |
-| Services | Strategy | Interchangeable tiebreakers and fixture generators | _Planned_ |
-| Services | Observer | Recording a result triggers auto-save and console messages | _Planned_ |
-| Match model | Template Method | Abstract `Match` fixes the steps, subclasses add sport details | _Planned_ |
-| Match model | Factory Method | `MatchFactory` creates the right match type | _Planned_ |
-| Match model | Builder | Builds `Team` and `Player` with optional details | _Planned_ |
-
-Adapter is optional and will be used only if we build the export-to-file bonus. File storage also uses a `Repository` interface, which is a common design practice rather than one of the 23 GoF patterns.
-
-_We will change a status to Implemented only for patterns that are actually in the code. `docs/report.pdf` explains the reasoning behind each choice._
-
-The full class diagram is in [`docs/uml.png`](docs/uml.png).
-
----
-
-## Assumptions
-
-These are decisions the specification leaves open. We will update them if the team decides differently.
-
-- Knockout seeding is 1st v 4th and 2nd v 3rd.
-- A drawn knockout match is settled by a recorded penalty result.
-- The final's result is recorded and a champion is declared.
 
 ---
 
