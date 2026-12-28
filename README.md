@@ -44,6 +44,8 @@ It allows tournament organizers to:
 - Generate semi-final fixtures and the final.
 - Declare the tournament champion.
 - Save tournament information to files and reload it when the application restarts.
+-  Validate match schedules to prevent a team from being assigned to two matches on the same matchday.
+- Export tournament standings, match results, and player statistics into CSV files for easy sharing and reporting.
 
 The system follows a structured tournament lifecycle, preventing invalid operations at different stages of the competition.
 
