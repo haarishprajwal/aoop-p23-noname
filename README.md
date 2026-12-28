@@ -19,7 +19,7 @@
 A college sports committee that runs a league by hand, on paper or in spreadsheets, runs into the same problems again and again:
 
 - Fixtures are built manually, so a pair of teams can be missed or scheduled twice.
-- Points are added up by hand after every match, so one slip changes the whole table.
+- Points are added up by hand after every match, so one slip changes the whole table
 - Ties are settled inconsistently, because rules like goal difference and head-to-head are easy to apply wrongly.
 - Player records such as top scorers are scattered or never kept.
 - Choosing the top four for the knockout rounds depends on a table nobody can fully trust.
